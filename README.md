@@ -4,6 +4,8 @@ API REST para registrar y consultar clientes de una plataforma financiera, const
 
 > **Nota sobre el idioma:** este README está en español, pero el código fuente, los comentarios, los nombres de endpoints, los mensajes de error y los mensajes de commit están en **inglés**, siguiendo el estándar de la industria.
 
+**Inicio rápido (recomendado):** ejecute `docker compose up --build` y abra [`http://localhost:8000/docs`](http://localhost:8000/docs) para probar la API desde el navegador.
+
 ---
 
 ## Índice
@@ -11,10 +13,10 @@ API REST para registrar y consultar clientes de una plataforma financiera, const
 1. [Stack](#stack)
 2. [Arquitectura](#arquitectura)
 3. [Decisiones de diseño](#decisiones-de-diseño)
-4. [Ejecución local](#ejecución-local)
-5. [Variables de entorno](#variables-de-entorno)
-6. [Pruebas y calidad de código](#pruebas-y-calidad-de-código)
-7. [Docker](#docker)
+4. [Ejecución](#ejecución) (Docker recomendado)
+5. [Documentación interactiva (`/docs`)](#documentación-interactiva-docs)
+6. [Variables de entorno](#variables-de-entorno)
+7. [Pruebas y calidad de código](#pruebas-y-calidad-de-código)
 8. [Ejemplos de consumo de la API](#ejemplos-de-consumo-de-la-api)
 9. [Estructura del proyecto](#estructura-del-proyecto)
 
@@ -111,11 +113,34 @@ Para agregar otra tecnología (por ejemplo MongoDB) basta con crear una clase qu
 
 ---
 
-## Ejecución local
+## Ejecución
 
-Requisitos: Python 3.14 y Git.
+### Opción 1: Docker (recomendada)
 
-### Windows (PowerShell)
+Es la forma más sencilla: no requiere instalar Python ni dependencias, y las migraciones se aplican solas. Requisitos: Git y Docker (con Docker Compose).
+
+```bash
+git clone <url-del-repositorio> liquid_backend
+cd liquid_backend
+docker compose up --build
+```
+
+- La imagen se basa en `python:3.14-slim` y se ejecuta con un usuario sin privilegios (`appuser`).
+- Al arrancar, el entrypoint ejecuta `alembic upgrade head` y después inicia `uvicorn` en el puerto `8000`.
+- La base SQLite se guarda en el volumen `customers-data` (`/app/data/app.db`), así que los datos sobreviven a reinicios del contenedor.
+- La imagen define un `HEALTHCHECK` contra `GET /health`.
+
+Para ejecutarlo en segundo plano use `docker compose up --build -d`. Para detenerlo y borrar los datos:
+
+```bash
+docker compose down -v
+```
+
+### Opción 2: entorno local con Python
+
+Útil para desarrollar y para ejecutar las pruebas. Requisitos: Python 3.14 y Git.
+
+#### Windows (PowerShell)
 
 ```powershell
 git clone <url-del-repositorio> liquid_backend
@@ -127,7 +152,7 @@ alembic upgrade head
 uvicorn app.main:app --reload
 ```
 
-### Linux / macOS
+#### Linux / macOS
 
 ```bash
 git clone <url-del-repositorio> liquid_backend
@@ -139,12 +164,15 @@ alembic upgrade head
 uvicorn app.main:app --reload
 ```
 
-La API queda disponible en `http://localhost:8000`:
-
-- Documentación interactiva (Swagger UI): `http://localhost:8000/docs`
-- ReDoc: `http://localhost:8000/redoc`
-
 > Para solo ejecutar la API (sin pruebas) basta con `pip install -r requirements.txt`.
+
+### Documentación interactiva (`/docs`)
+
+Con cualquiera de las dos opciones, la API queda disponible en `http://localhost:8000`. FastAPI genera automáticamente su documentación a partir del código:
+
+- **Swagger UI: [`http://localhost:8000/docs`](http://localhost:8000/docs).** Permite probar todos los endpoints desde el navegador, sin `curl` ni Postman: abra un endpoint, pulse **Try it out**, edite el body o los parámetros de ejemplo y pulse **Execute**. Se muestran la petición enviada, el código HTTP y la respuesta. También documenta los esquemas de request y response, y las respuestas de error (`404`, `409`, `422`) de cada endpoint.
+- **ReDoc: [`http://localhost:8000/redoc`](http://localhost:8000/redoc).** La misma documentación en formato de solo lectura.
+- **Esquema OpenAPI: [`http://localhost:8000/openapi.json`](http://localhost:8000/openapi.json).** Se puede importar en Postman, Insomnia u otras herramientas.
 
 ---
 
@@ -192,28 +220,9 @@ Casos cubiertos, entre otros: creación correcta, email duplicado (incluso con d
 
 ---
 
-## Docker
-
-```bash
-docker compose up --build
-```
-
-- La imagen se basa en `python:3.14-slim` y se ejecuta con un usuario sin privilegios (`appuser`).
-- Al arrancar, el entrypoint ejecuta `alembic upgrade head` y después inicia `uvicorn` en el puerto `8000`.
-- La base SQLite se guarda en el volumen `customers-data` (`/app/data/app.db`), así que los datos sobreviven a reinicios del contenedor.
-- La imagen define un `HEALTHCHECK` contra `GET /health`.
-
-Para detener y borrar los datos:
-
-```bash
-docker compose down -v
-```
-
----
-
 ## Ejemplos de consumo de la API
 
-Los ejemplos usan `curl` en bash. En PowerShell use `curl.exe` y escape las comillas dobles del JSON (`'{\"name\":\"Juan\"}'`), o use `Invoke-RestMethod`.
+La forma más rápida de probar la API es la documentación interactiva en [`/docs`](#documentación-interactiva-docs). Los siguientes ejemplos usan `curl` en bash. En PowerShell use `curl.exe` y escape las comillas dobles del JSON (`'{\"name\":\"Juan\"}'`), o use `Invoke-RestMethod`.
 
 ### Health check
 
