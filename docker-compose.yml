@@ -1,0 +1,15 @@
+services:
+  api:
+    build: .
+    image: liquid-backend:latest
+    ports:
+      - "8000:8000"
+    environment:
+      DATABASE_URL: sqlite:////app/data/app.db
+      REPOSITORY_BACKEND: sqlalchemy
+    volumes:
+      - customers-data:/app/data
+    restart: unless-stopped
+
+volumes:
+  customers-data:
