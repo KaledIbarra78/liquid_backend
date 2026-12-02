@@ -49,9 +49,7 @@ class SqlAlchemyCustomerRepository(CustomerRepository):
         return [to_domain(model) for model in self._session.scalars(query)]
 
     def count(self, status: CustomerStatus | None = None) -> int:
-        query = (
-            select(func.count()).select_from(CustomerModel).where(*self._conditions(status))
-        )
+        query = select(func.count()).select_from(CustomerModel).where(*self._conditions(status))
         return self._session.scalar(query) or 0
 
     def update(self, customer: Customer) -> Customer:
