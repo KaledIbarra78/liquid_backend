@@ -70,5 +70,4 @@ def client(
     """API client; every test runs once per persistence backend."""
     app = create_app()
     app.dependency_overrides[get_customer_repository] = repository_provider
-    # No context manager: the app lifespan (table creation on the default DB) is not needed.
     return TestClient(app)
